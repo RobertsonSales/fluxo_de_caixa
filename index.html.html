@@ -99,8 +99,84 @@
         .ms-item.checked{color:var(--ok)}
         .ms-empty{padding:10px;text-align:center;font-size:11px;color:var(--tx3);font-style:italic}
 
-        @media print{body::before,.no-print,.filt-card{display:none!important}.card{border:0!important;break-inside:avoid}body{background:#fff;color:#000}.vp,.vn,.vw{color:#000!important}}
+        @media print{body::before,.no-print,.filt-card,.hero-wrap,.carousel-wrap{display:none!important}.card{border:0!important;break-inside:avoid}body{background:#fff;color:#000}.vp,.vn,.vw{color:#000!important}}
         @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+        /* ============================================================
+           MELHORIAS VISUAIS — HERO, CARROSSEL & REFINAMENTOS
+           ============================================================ */
+
+        /* Fundo aprimorado com grid sutil + orbs animadas */
+        body::before{background:radial-gradient(ellipse 70% 50% at 15% 8%,rgba(0,223,162,.055),transparent 55%),radial-gradient(ellipse 55% 45% at 88% 92%,rgba(56,189,248,.035),transparent 55%),radial-gradient(ellipse 40% 35% at 50% 50%,rgba(255,176,32,.018),transparent 60%)}
+        body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,223,162,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,223,162,.018) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+
+        /* Header aprimorado */
+        .hero-header{position:relative;padding:18px 22px;border-radius:16px;background:linear-gradient(135deg,rgba(16,28,48,.85) 0%,rgba(11,18,32,.6) 100%);border:1px solid var(--brd2);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden;backdrop-filter:blur(10px)}
+        .hero-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ok) 20%,#38f9d7 50%,var(--ok) 80%,transparent);opacity:.85;animation:shineLine 6s ease-in-out infinite}
+        .hero-header::after{content:'';position:absolute;top:-40%;right:-10%;width:280px;height:280px;background:radial-gradient(circle,rgba(0,223,162,.09),transparent 65%);pointer-events:none;animation:floatOrb 8s ease-in-out infinite}
+        @keyframes shineLine{0%,100%{opacity:.6}50%{opacity:1}}
+        @keyframes floatOrb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-20px,20px) scale(1.1)}}
+
+        .hero-title{font-size:22px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:12px;line-height:1.15}
+        @media(min-width:640px){.hero-title{font-size:26px}}
+        .hero-badge{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--ok),#0a8d68);color:#060a10;font-size:20px;box-shadow:0 4px 16px rgba(0,223,162,.35),inset 0 1px 0 rgba(255,255,255,.35);flex-shrink:0;position:relative}
+        .hero-badge::after{content:'';position:absolute;inset:-3px;border-radius:14px;background:linear-gradient(135deg,var(--ok),transparent);opacity:.35;z-index:-1;filter:blur(8px)}
+        .hero-sub{font-size:11.5px;color:var(--tx3);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .hero-sub .chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;background:rgba(0,223,162,.08);border:1px solid rgba(0,223,162,.22);border-radius:20px;color:#7de3c1;font-size:10px;font-weight:700;letter-spacing:.03em}
+        .hero-sub .chip i{font-size:9px}
+
+        /* Carrossel */
+        .carousel-wrap{position:relative;margin-bottom:16px;border-radius:16px;overflow:hidden;border:1px solid var(--brd2);background:var(--card);box-shadow:0 10px 40px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.03);height:220px}
+        @media(min-width:768px){.carousel-wrap{height:260px}}
+        .carousel-track{position:relative;width:100%;height:100%}
+        .carousel-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s cubic-bezier(.4,0,.2,1),transform 1.2s cubic-bezier(.4,0,.2,1);transform:scale(1.05)}
+        .carousel-slide.active{opacity:1;transform:scale(1);z-index:2}
+        .carousel-slide img{width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(1.15) contrast(1.1)}
+        .carousel-slide::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,16,.92) 0%,rgba(6,10,16,.55) 45%,rgba(6,10,16,.25) 100%),linear-gradient(180deg,transparent 40%,rgba(6,10,16,.6) 100%);pointer-events:none}
+        .carousel-caption{position:absolute;left:0;bottom:0;right:0;padding:20px 26px 22px;z-index:3;pointer-events:none}
+        .carousel-caption .kicker{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:rgba(0,223,162,.15);border:1px solid rgba(0,223,162,.4);border-radius:20px;color:var(--ok);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;backdrop-filter:blur(8px)}
+        .carousel-caption .kicker i{font-size:9px}
+        .carousel-caption h2{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.6);margin-bottom:4px;line-height:1.2}
+        @media(min-width:768px){.carousel-caption h2{font-size:26px}}
+        .carousel-caption p{font-size:12px;color:#d9e2ed;max-width:620px;text-shadow:0 1px 8px rgba(0,0,0,.55);line-height:1.5}
+
+        .carousel-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(6,10,16,.7);border:1px solid rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;backdrop-filter:blur(8px);transition:.25s;font-size:14px}
+        .carousel-nav:hover{background:var(--ok);color:#060a10;border-color:var(--ok);box-shadow:0 0 20px rgba(0,223,162,.5);transform:translateY(-50%) scale(1.08)}
+        .carousel-nav.prev{left:14px}.carousel-nav.next{right:14px}
+
+        .carousel-dots{position:absolute;bottom:14px;right:18px;display:flex;gap:8px;z-index:5}
+        .carousel-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);border:0;cursor:pointer;transition:.3s;padding:0}
+        .carousel-dot:hover{background:rgba(255,255,255,.6)}
+        .carousel-dot.active{background:var(--ok);width:26px;border-radius:4px;box-shadow:0 0 12px var(--ok)}
+
+        .carousel-progress{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,var(--ok),#38f9d7);z-index:4;transition:width .1s linear;box-shadow:0 0 10px var(--ok)}
+
+        /* Upload aprimorado */
+        .upz{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(16,28,48,.4),rgba(11,18,32,.2))}
+        .upz:not(.collapsed)::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,223,162,.06),transparent);animation:sweep 3s ease-in-out infinite;pointer-events:none}
+        @keyframes sweep{0%{left:-100%}50%{left:100%}100%{left:100%}}
+        .upz:not(.collapsed) i.fa-cloud-arrow-up{background:linear-gradient(135deg,var(--ok),#38f9d7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 12px rgba(0,223,162,.35));animation:bob 2.4s ease-in-out infinite}
+        @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+        /* Tab-nav aprimorado */
+        .tab-nav{background:linear-gradient(180deg,rgba(16,28,48,.9),rgba(11,18,32,.5));border-radius:12px 12px 0 0;backdrop-filter:blur(8px)}
+        .tab-btn{position:relative;transition:.28s cubic-bezier(.4,0,.2,1)}
+        .tab-btn::before{content:'';position:absolute;inset:6px 8px;border-radius:8px;background:transparent;transition:.25s;z-index:-1}
+        .tab-btn:hover::before{background:rgba(0,223,162,.06)}
+        .tab-btn.on::before{background:linear-gradient(180deg,rgba(0,223,162,.10),rgba(0,223,162,.02))}
+
+        /* Cards KPI com brilho no hover */
+        .card.sc{transition:transform .25s cubic-bezier(.4,0,.2,1),box-shadow .25s,border-color .25s}
+        .card.sc:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.35);border-color:var(--brd2)}
+        .card.sc.g:hover{box-shadow:0 10px 30px rgba(0,223,162,.15)}
+        .card.sc.r:hover{box-shadow:0 10px 30px rgba(255,77,106,.13)}
+        .card.sc.a:hover{box-shadow:0 10px 30px rgba(255,176,32,.13)}
+        .card.sc.b:hover{box-shadow:0 10px 30px rgba(56,189,248,.14)}
+
+        /* Botões de ação com micro-interação */
+        .ab{transition:.2s cubic-bezier(.4,0,.2,1)}
+        .ab:active{transform:scale(.96)}
+
     </style>
 </head>
 <body>
@@ -132,18 +208,76 @@
 </div>
 
 <div class="relative z-10 max-w-[1460px] mx-auto px-3 sm:px-5 lg:px-7 py-4">
-    <header class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 no-print">
-        <div>
-            <h1 class="text-xl sm:text-2xl font-900 tracking-tight flex items-center gap-2"><span style="color:var(--ok)"><i class="fa-solid fa-chart-column"></i></span>GRUPO LABMEDIC - Analise de Despesas e Receitas</h1>
-            <p class="text-[11px] mt-0.5" style="color:var(--tx3)">GRUPO LABMEDIC</p>
+    <header class="hero-header flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 no-print">
+        <div style="position:relative;z-index:2">
+            <h1 class="hero-title">
+                <span class="hero-badge"><i class="fa-solid fa-chart-column"></i></span>
+                <span>GRUPO <span style="background:linear-gradient(135deg,var(--ok),#38f9d7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">LABMEDIC</span> <span style="color:var(--tx2);font-weight:600;font-size:.75em">— Análise Financeira</span></span>
+            </h1>
+            <div class="hero-sub">
+                <span class="chip"><i class="fa-solid fa-arrow-trend-down"></i>Despesas</span>
+                <span class="chip"><i class="fa-solid fa-arrow-trend-up"></i>Receitas</span>
+                <span class="chip"><i class="fa-solid fa-money-bill-transfer"></i>Fluxo de Caixa</span>
+                <span style="color:var(--tx3);font-size:10.5px">• Painel executivo consolidado</span>
+            </div>
         </div>
-        <div id="fInfo" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg" style="background:var(--card);border:1px solid var(--brd)">
+        <div id="fInfo" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg" style="background:var(--card);border:1px solid var(--brd);position:relative;z-index:2">
             <i class="fa-solid fa-file-excel" style="color:var(--ok)"></i>
             <span id="fName" class="text-[11px] font-600" style="color:var(--tx2)"></span>
             <span id="fMeta" class="text-[11px]" style="color:var(--tx3)"></span>
             <button onclick="resetApp()" style="color:var(--err);background:0;border:0;cursor:pointer;margin-left:4px" aria-label="Remover"><i class="fa-solid fa-xmark"></i></button>
         </div>
     </header>
+
+    <!-- ===== CARROSSEL DE IMAGENS TEMÁTICAS ===== -->
+    <div class="carousel-wrap no-print" id="heroCarousel" role="region" aria-label="Carrossel institucional" aria-roledescription="carrossel">
+        <div class="carousel-track" id="carouselTrack">
+            <div class="carousel-slide active" data-idx="0">
+                <img src="https://sspark.genspark.ai/cfimages?u1=OcZt2uvP%2BeVWU0jqTN%2BDElArpH5G9JudGW2P5hu6EGPXb%2B7vqxkC05gGLAoBgfROHa9mGcytm%2Bzz%2BuCSVdk%2FZ4vv1SZ4t2eJpHkqH6gqk35iTI2JSFWjg%2FEWHG86R%2FZpEWmvw5G3KVKxSPBgYCvp1%2FrvNaiYmKndD4Fw0V%2F4U3tooLpis81AHPUVCy6fQyvmrsJlRDUhg1E%2BNFo0PFDlx%2Fcsx7e94Cg7fff%2BXw%3D%3D&u2=RsCn7uLWKK%2FbfZwB&width=2560" alt="Dashboard de análise financeira em tema escuro" loading="lazy">
+                <div class="carousel-caption">
+                    <span class="kicker"><i class="fa-solid fa-chart-line"></i>Análise Financeira</span>
+                    <h2>Visão consolidada em tempo real</h2>
+                    <p>Indicadores estratégicos de despesas, receitas e fluxo de caixa reunidos em um único painel executivo.</p>
+                </div>
+            </div>
+            <div class="carousel-slide" data-idx="1">
+                <img src="https://sspark.genspark.ai/cfimages?u1=Bu6C%2FAKplEfzml85kRotg3Oj6dX9DAEAwxivTysNi4vkGNoPZNkiTeHH324DlPdG0ES6m%2F6A19WcSq%2BcbFIllUIYkgWJ67JLKHgDT7EU9Sn%2BTW1Gho3G5fnqGBfSPLASDfK5x2%2FFE4aeuy3T5zS9ErysAN%2BD%2F7k9LA%3D%3D&u2=5mN6j%2FY8D9krlCK1&width=2560" alt="Laboratório de microbiologia moderno" loading="lazy">
+                <div class="carousel-caption">
+                    <span class="kicker"><i class="fa-solid fa-microscope"></i>Excelência Laboratorial</span>
+                    <h2>Precisão clinica, gestão inteligente</h2>
+                    <p>A qualidade dos serviços do Grupo Labmedic sustentada por controles financeiros sólidos e transparentes.</p>
+                </div>
+            </div>
+            <div class="carousel-slide" data-idx="2">
+                <img src="https://sspark.genspark.ai/cfimages?u1=iUPLlEeNgCobh7d20PvjPILO%2F8uIE3qGyCjGRXmsVG7wetkEzI23c9VWe1u9bKlJT%2Bvvr2oB9u%2FKWpsceRJH7BMCcFxqwSHyTOJFEcNFvtpkAQPnD%2Bjmx%2F5fU03ymLEi%2FuJ099cUeSkHsAKMtlJGdZNhxikDpvhvDuU2SbE%3D&u2=ALlf1cw2B2rkkF6K&width=2560" alt="Dashboard digital com gráficos financeiros brilhantes" loading="lazy">
+                <div class="carousel-caption">
+                    <span class="kicker"><i class="fa-solid fa-money-bill-trend-up"></i>Fluxo de Caixa</span>
+                    <h2>Decisões guiadas por dados</h2>
+                    <p>Acompanhe entradas, saídas e saldo acumulado com filtros avançados por empresa, natureza e período.</p>
+                </div>
+            </div>
+            <div class="carousel-slide" data-idx="3">
+                <img src="https://sspark.genspark.ai/cfimages?u1=aFwqhncsWmXiMESUCzvORV%2BS60w4jxM12XWpIKfpo5C7ZTEvNjQIfUZ6GGHC2yQweaaFKHeKMyIdFFiwvfPKm5220PBXmat6BJqrAkX6kciDovYzl%2Bj1MNtPldvGBfjM4QbbnZ16ILsN3ZnaE73yKLoMGmUMbD8MXuhxwi6RZAuHc3JwT3ElSLUhy2FJYQ%3D%3D&u2=PX9Md%2FoA2un6vD6s&width=2560" alt="Soluções laboratoriais avançadas" loading="lazy">
+                <div class="carousel-caption">
+                    <span class="kicker"><i class="fa-solid fa-flask-vial"></i>Operação Integrada</span>
+                    <h2>Tecnologia a serviço da saúde</h2>
+                    <p>Da bancada à gestão: transformando dados operacionais em inteligência estratégica.</p>
+                </div>
+            </div>
+            <div class="carousel-slide" data-idx="4">
+                <img src="https://sspark.genspark.ai/cfimages?u1=E8uzJW%2BQ5qI1nMNm1UKfa9BcoKsTXGegQrdzauaTaVOwcFz9oaeAautj5OZEUQ64lXGUmMn8suNpNk7pyW5PwIg6YhkTnz6jyZWPikq0rPUmh48cEamuu7ePAM5uz4Pr2Ej8teZQ7vQu0EroeCV0Kwj7kQvuGC%2FsT1BpRQ%3D%3D&u2=vaVOD2J7VbEfP6Ox&width=2560" alt="Painel financeiro em tema escuro" loading="lazy">
+                <div class="carousel-caption">
+                    <span class="kicker"><i class="fa-solid fa-gauge-high"></i>Performance</span>
+                    <h2>Indicadores que impulsionam resultados</h2>
+                    <p>Explore tendências por mês, natureza e empresa — exporte para Excel, PDF ou imprima com um clique.</p>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-nav prev" id="carPrev" aria-label="Slide anterior"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="carousel-nav next" id="carNext" aria-label="Próximo slide"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="carousel-dots" id="carDots" role="tablist"></div>
+        <div class="carousel-progress" id="carProgress" style="width:0%"></div>
+    </div>
 
     <div id="upZone" class="upz mb-4 no-print" onclick="if(!this.classList.contains('collapsed'))document.getElementById('fInp').click()" role="button" tabindex="0" aria-label="Carregar planilha">
         <input type="file" id="fInp" accept=".xlsx,.xls,.csv" class="hidden">
@@ -1233,6 +1367,91 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
    INIT
 ============================================================ */
 initAllMS();
+
+/* ============================================================
+   CARROSSEL DE IMAGENS — MÓDULO ISOLADO (não interfere no app)
+   ============================================================ */
+(function initHeroCarousel(){
+    const wrap=document.getElementById('heroCarousel');if(!wrap)return;
+    const slides=wrap.querySelectorAll('.carousel-slide');
+    const dotsWrap=document.getElementById('carDots');
+    const progress=document.getElementById('carProgress');
+    const btnPrev=document.getElementById('carPrev');
+    const btnNext=document.getElementById('carNext');
+    if(!slides.length)return;
+    let cur=0,timer=null,progTimer=null,progVal=0;
+    const INTERVAL=5500;
+
+    // Cria dots
+    slides.forEach((_,i)=>{
+        const d=document.createElement('button');
+        d.className='carousel-dot'+(i===0?' active':'');
+        d.setAttribute('aria-label','Ir para slide '+(i+1));
+        d.setAttribute('role','tab');
+        d.addEventListener('click',()=>go(i,true));
+        dotsWrap.appendChild(d);
+    });
+    const dots=dotsWrap.querySelectorAll('.carousel-dot');
+
+    function go(idx,manual){
+        if(idx===cur)return;
+        slides[cur].classList.remove('active');
+        dots[cur].classList.remove('active');
+        cur=(idx+slides.length)%slides.length;
+        slides[cur].classList.add('active');
+        dots[cur].classList.add('active');
+        if(manual)restart();
+    }
+    function next(){go(cur+1,false)}
+    function prev(){go(cur-1,false)}
+
+    function startProgress(){
+        progVal=0;progress.style.width='0%';
+        clearInterval(progTimer);
+        const step=100/(INTERVAL/60);
+        progTimer=setInterval(()=>{
+            progVal+=step;
+            if(progVal>=100){progVal=100;clearInterval(progTimer)}
+            progress.style.width=progVal+'%';
+        },60);
+    }
+    function start(){
+        clearInterval(timer);
+        startProgress();
+        timer=setInterval(()=>{next();startProgress()},INTERVAL);
+    }
+    function stop(){clearInterval(timer);clearInterval(progTimer)}
+    function restart(){stop();start()}
+
+    btnNext.addEventListener('click',()=>{next();restart()});
+    btnPrev.addEventListener('click',()=>{prev();restart()});
+
+    // Pausa ao passar o mouse
+    wrap.addEventListener('mouseenter',stop);
+    wrap.addEventListener('mouseleave',start);
+
+    // Suporte a swipe (touch)
+    let touchX=0;
+    wrap.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;stop()},{passive:true});
+    wrap.addEventListener('touchend',e=>{
+        const dx=e.changedTouches[0].clientX-touchX;
+        if(Math.abs(dx)>40){dx>0?prev():next()}
+        start();
+    },{passive:true});
+
+    // Navegação por teclado (quando o carrossel está focado)
+    wrap.setAttribute('tabindex','0');
+    wrap.addEventListener('keydown',e=>{
+        if(e.key==='ArrowLeft'){prev();restart()}
+        else if(e.key==='ArrowRight'){next();restart()}
+    });
+
+    // Pausa quando a aba está oculta (economia de recursos)
+    document.addEventListener('visibilitychange',()=>{document.hidden?stop():start()});
+
+    start();
+})();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
