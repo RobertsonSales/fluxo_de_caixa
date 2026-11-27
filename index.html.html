@@ -177,6 +177,16 @@
         .ab{transition:.2s cubic-bezier(.4,0,.2,1)}
         .ab:active{transform:scale(.96)}
 
+        /* ===== SELEÇÃO DE REGISTROS (checkbox) ===== */
+        .rchk{accent-color:var(--ok);width:14px;height:14px;cursor:pointer;vertical-align:middle}
+        .dt th.ck,.dt td.ck{width:34px;text-align:center;padding-left:8px;padding-right:4px}
+        .dt tbody tr.off td:not(.ck){opacity:.38}
+        .dt tbody tr.off{background:rgba(255,77,106,.03)}
+        .selbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px solid var(--brd);background:linear-gradient(180deg,rgba(0,223,162,.04),transparent)}
+        .selbar .si-txt{font-size:11px;color:var(--tx2);display:flex;align-items:center;gap:6px}
+        .selbar .si-txt b{color:var(--ok)}
+        .selbar .si-hint{font-size:10px;color:var(--tx3)}
+
     </style>
 </head>
 <body>
@@ -347,7 +357,9 @@
             <div class="card p-3"><h3 class="text-[11px] font-700 mb-2" style="color:var(--tx2)">Por Empresa</h3><div style="height:260px"><canvas id="dC3"></canvas></div></div>
         </div>
         <div class="card overflow-hidden">
+            <div class="selbar no-print"><span class="si-txt"><i class="fa-regular fa-square-check" style="color:var(--ok)"></i><b id="d-selinfo">0 de 0 marcados</b></span><span class="si-hint">• desmarcados ficam fora de indicadores, gráficos, fluxo e exportações</span><div style="flex:1"></div><button class="ab" onclick="selAll('d',true)"><i class="fa-solid fa-check-double"></i> Marcar todos</button><button class="ab" onclick="selAll('d',false)"><i class="fa-regular fa-square"></i> Desmarcar todos</button><button class="ab" onclick="invSel('d')"><i class="fa-solid fa-right-left"></i> Inverter</button></div>
             <div class="overflow-auto" style="max-height:500px"><table class="dt" id="dTbl"><thead><tr>
+                <th class="ck" style="cursor:default" title="Marcar/desmarcar todos os registros filtrados"><input type="checkbox" class="rchk" id="d-chkAll" onclick="event.stopPropagation()" onchange="selAll('d',this.checked)" aria-label="Marcar todos"></th>
                 <th data-c="HEAD" onclick="srt('d','HEAD')"># <span class="si"><i class="fa-solid fa-sort"></i></span></th>
                 <th data-c="CREDOR/FORNECEDOR" onclick="srt('d','CREDOR/FORNECEDOR')">Credor/Fornecedor <span class="si"><i class="fa-solid fa-sort"></i></span></th>
                 <th data-c="VENCTO" onclick="srt('d','VENCTO')">Vencto <span class="si"><i class="fa-solid fa-sort"></i></span></th>
@@ -403,6 +415,7 @@
             <div class="card p-3"><h3 class="text-[11px] font-700 mb-2" style="color:var(--tx2)">Por Cliente Top</h3><div style="height:260px"><canvas id="rC3"></canvas></div></div>
         </div>
         <div class="card overflow-hidden">
+            <div class="selbar no-print"><span class="si-txt"><i class="fa-regular fa-square-check" style="color:var(--ok)"></i><b id="r-selinfo">0 de 0 marcados</b></span><span class="si-hint">• desmarcados ficam fora de indicadores, gráficos, fluxo e exportações</span><div style="flex:1"></div><button class="ab" onclick="selAll('r',true)"><i class="fa-solid fa-check-double"></i> Marcar todos</button><button class="ab" onclick="selAll('r',false)"><i class="fa-regular fa-square"></i> Desmarcar todos</button><button class="ab" onclick="invSel('r')"><i class="fa-solid fa-right-left"></i> Inverter</button></div>
             <div class="overflow-auto" style="max-height:500px"><table class="dt" id="rTbl"><thead><tr id="rHd"></tr></thead><tbody id="rBod"></tbody></table></div>
             <div class="p-2 flex items-center justify-between border-t" style="border-color:var(--brd)"><span id="r-pi" class="text-[10px]" style="color:var(--tx3)"></span><div class="flex gap-1" id="r-pg"></div></div>
         </div>
@@ -460,7 +473,7 @@
 /* ============================================================
    ESTADO
 ============================================================ */
-const D={raw:{d:[],r:[],f:[]},fil:{d:[],r:[],f:[]},pg:{d:1,r:1,f:1},s:{d:{c:'QUITAÇÃO',d:'asc'},r:{c:'LIQUIDAÇÃO',d:'asc'},f:{c:'periodo',d:'asc'}},ch:{},ps:50,rC:[],rDateCol:'LIQUIDAÇÃO'};
+const D={raw:{d:[],r:[],f:[]},fil:{d:[],r:[],f:[]},vis:{d:[],r:[]},exc:{d:new Set(),r:new Set()},pg:{d:1,r:1,f:1},s:{d:{c:'QUITAÇÃO',d:'asc'},r:{c:'LIQUIDAÇÃO',d:'asc'},f:{c:'periodo',d:'asc'}},ch:{},ps:50,rC:[],rDateCol:'LIQUIDAÇÃO'};
 const DC=['HEAD','CREDOR/FORNECEDOR','VENCTO','DESCRIÇÃO','VALOR','QUITAÇÃO','BANCO','NATUREZA','EMPRESA'];
 const MS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const LM={HEAD:'#',CREDOR:'Credor/Fornecedor','CREDOR/FORNECEDOR':'Credor/Fornecedor',VENCTO:'Vencto','VENCTO ':'Vencto',DESCRICAO:'Descricao','DESCRIÇÃO':'Descricao',VALOR:'Valor',QUITACAO:'Quitacao','QUITAÇÃO':'Quitacao',BANCO:'Banco',NATUREZA:'Natureza',EMPRESA:'Empresa',CLIENTE:'Cliente','LIQUIDAÇÃO':'Liquidacao',LIQUIDACAO:'Liquidacao',VENDEDOR:'Vendedor','VENCIMENTO':'Vencimento',DATA:'Data',DT_PAGTO:'Dt.Pagto',DT_RECEBIMENTO:'Dt.Receb.',FORMA_PAGTO:'Forma Pagto',DOCUMENTO:'Documento',HISTORICO:'Historico',TIPO:'Tipo',CATEGORIA:'Categoria',OBSERVACAO:'Observacao','OBSERVAÇÃO':'Observacao'};
@@ -731,6 +744,7 @@ function procF(file){
             if(wb.SheetNames.includes('Despesas')){
                 const rows=XLSX.utils.sheet_to_json(wb.Sheets['Despesas'],{defval:''}).map(normRow);
                 D.raw.d=rows.map((r,i)=>{
+                    Object.defineProperty(r,'_id',{value:i,enumerable:false});
                     if(!r['HEAD'])r['HEAD']=i+1;
                     r._v=pc(r['VALOR']);
                     r._q=pd(r['QUITAÇÃO']);
@@ -752,6 +766,7 @@ function procF(file){
                         ||'LIQUIDAÇÃO';
                 }
                 D.raw.r=rows.map((r,i)=>{
+                    Object.defineProperty(r,'_id',{value:i,enumerable:false});
                     if(!r['HEAD'])r['HEAD']=i+1;
                     r._v=pc(r['VALOR']);
                     r._q=pd(r[D.rDateCol]);
@@ -771,6 +786,7 @@ function procF(file){
             uz.classList.add('collapsed');
             uz.setAttribute('aria-label','Planilha carregada — Trocar planilha');
 
+            D.exc.d.clear();D.exc.r.clear();
             popF();buildRH();applyAll();
             sa('Carregado: '+D.raw.d.length+' despesas, '+D.raw.r.length+' receitas');
         }catch(err){console.error(err);sa('Erro ao processar: '+err.message,'er')}
@@ -779,7 +795,7 @@ function procF(file){
 }
 
 function resetApp(){
-    D.raw={d:[],r:[],f:[]};D.fil={d:[],r:[],f:[]};D.rC=[];
+    D.raw={d:[],r:[],f:[]};D.fil={d:[],r:[],f:[]};D.vis={d:[],r:[]};D.exc.d.clear();D.exc.r.clear();D.rC=[];
     fi.value='';document.getElementById('fInfo').classList.add('hidden');document.getElementById('fInfo').classList.remove('flex');
     uz.classList.remove('ok','collapsed');uz.setAttribute('aria-label','Carregar planilha');
     // Limpar multiselects
@@ -848,13 +864,34 @@ function mF(r,f){
     return true;
 }
 
+/* D.vis.x = registros que atendem aos filtros (exibidos na tabela)
+   D.fil.x = registros filtrados E marcados (usados em indicadores, gráficos, fluxo e exportações) */
 function filtD(){
-    const f=gF('d');D.fil.d=D.raw.d.filter(r=>mF(r,f));D.pg.d=1;
-    stD();renD();chD();
+    const f=gF('d');D.vis.d=D.raw.d.filter(r=>mF(r,f));D.pg.d=1;
+    applySel('d');
 }
 function filtR(){
-    const f=gF('r');D.fil.r=D.raw.r.filter(r=>mF(r,f));D.pg.r=1;
-    stR();renR();chR();
+    const f=gF('r');D.vis.r=D.raw.r.filter(r=>mF(r,f));D.pg.r=1;
+    applySel('r');
+}
+function applySel(t){
+    D.fil[t]=D.vis[t].filter(r=>!D.exc[t].has(r._id));
+    if(t==='d'){stD();renD();chD()}else{stR();renR();chR()}
+}
+
+/* ============================================================
+   SELEÇÃO DE REGISTROS (checkboxes)
+============================================================ */
+function refreshSel(t){applySel(t);filtF()}
+function togSel(t,id,on){if(on)D.exc[t].delete(id);else D.exc[t].add(id);refreshSel(t)}
+function selAll(t,on){D.vis[t].forEach(r=>{if(on)D.exc[t].delete(r._id);else D.exc[t].add(r._id)});refreshSel(t)}
+function invSel(t){D.vis[t].forEach(r=>{if(D.exc[t].has(r._id))D.exc[t].delete(r._id);else D.exc[t].add(r._id)});refreshSel(t)}
+function updSelUI(t){
+    const n=D.vis[t].length,s=D.fil[t].length;
+    const cb=document.getElementById(t+'-chkAll');
+    if(cb){cb.checked=n>0&&s===n;cb.indeterminate=s>0&&s<n}
+    const inf=document.getElementById(t+'-selinfo');
+    if(inf)inf.textContent=s+' de '+n+' marcados';
 }
 function filtF(){
     const empSel=getMSVal('ms-f-emp-wrap');
@@ -870,8 +907,8 @@ function filtF(){
         if(df&&dt&&fdi(dt)>df)return false;
         return true;
     };
-    const despF=D.raw.d.filter(matchF);
-    const recF=D.raw.r.filter(matchF);
+    const despF=D.raw.d.filter(r=>!D.exc.d.has(r._id)&&matchF(r));
+    const recF=D.raw.r.filter(r=>!D.exc.r.has(r._id)&&matchF(r));
     D.fil.f=buildFluxo(despF,recF);
     D.pg.f=1;stF();renF();chF();
 }
@@ -886,6 +923,7 @@ function clrF(p){
     ['di','df'].forEach(k=>{const e=document.getElementById(p+'-'+k);if(e)e.value=''});
     const q=document.getElementById(p+'-q');if(q)q.value='';
     const agr=document.getElementById('f-agr');if(agr&&p==='f')agr.value='mes';
+    if(p==='d'||p==='r'){D.exc[p].clear();filtF()}
     if(p==='d')filtD();else if(p==='r')filtR();else filtF();
 }
 
@@ -928,7 +966,7 @@ function stD(){
     document.getElementById('d-max').textContent=mx?fc(mx._v):'R$ 0,00';document.getElementById('d-maxd').textContent=mx?(mx['CREDOR/FORNECEDOR']||mx['DESCRIÇÃO']||'—'):'—';
     document.getElementById('d-min').textContent=mn?fc(mn._v):'R$ 0,00';document.getElementById('d-mind').textContent=mn?(mn['CREDOR/FORNECEDOR']||mn['DESCRIÇÃO']||'—'):'—';
     document.getElementById('d-nt').textContent=nt?nt[0]:'—';document.getElementById('d-nv').textContent=nt?fc(nt[1]):'R$ 0,00';
-    const fcEl=document.getElementById('d-fcnt');if(fcEl)fcEl.textContent=n+' registros';
+    const fcEl=document.getElementById('d-fcnt');if(fcEl)fcEl.textContent=n+' de '+D.vis.d.length+' registros marcados';
 }
 function stR(){
     const d=D.fil.r,t=d.reduce((s,r)=>s+r._v,0),n=d.length;
@@ -937,14 +975,15 @@ function stR(){
     document.getElementById('r-med').textContent=fc(n?t/n:0);
     document.getElementById('r-max').textContent=mx?fc(mx._v):'R$ 0,00';document.getElementById('r-maxd').textContent=mx?(mx['CLIENTE']||mx['CREDOR/FORNECEDOR']||mx['DESCRIÇÃO']||'—'):'—';
     document.getElementById('r-min').textContent=mn?fc(mn._v):'R$ 0,00';document.getElementById('r-mind').textContent=mn?(mn['CLIENTE']||mx['CREDOR/FORNECEDOR']||mn['DESCRIÇÃO']||'—'):'—';
-    const fcEl=document.getElementById('r-fcnt');if(fcEl)fcEl.textContent=n+' registros';
+    const fcEl=document.getElementById('r-fcnt');if(fcEl)fcEl.textContent=n+' de '+D.vis.r.length+' registros marcados';
 }
 function stF(){
     const d=D.fil.f,te=d.reduce((s,r)=>s+r.entradas,0),ts=d.reduce((s,r)=>s+r.saidas,0),sp=te-ts,af=d.length?d[d.length-1].acumulado:0;
     document.getElementById('f-ent').textContent=fc(te);document.getElementById('f-sai').textContent=fc(ts);
     const el=document.getElementById('f-sal');el.textContent=fc(sp);el.className='text-base font-900 '+(sp>=0?'vp':'vn');
     const el2=document.getElementById('f-acu');el2.textContent=fc(af);el2.className='text-base font-900 '+(af>=0?'vp':'vn');
-    const fcEl=document.getElementById('f-fcnt');if(fcEl)fcEl.textContent=d.length+' períodos';
+    const nx=D.exc.d.size+D.exc.r.size;
+    const fcEl=document.getElementById('f-fcnt');if(fcEl)fcEl.textContent=d.length+' períodos'+(nx?' · '+nx+' registro(s) desmarcado(s) excluído(s)':'');
 }
 
 /* ============================================================
@@ -969,29 +1008,33 @@ function cmpS(tab){
 function srt(tab,col){if(D.s[tab].c===col)D.s[tab].d=D.s[tab].d==='asc'?'desc':'asc';else{D.s[tab].c=col;D.s[tab].d='asc'}if(tab==='d')renD();else if(tab==='r')renR();else renF()}
 
 function renD(){
-    const so=[...D.fil.d].sort(cmpS('d'));
+    const so=[...D.vis.d].sort(cmpS('d'));
     const tp=Math.max(1,Math.ceil(so.length/D.ps));D.pg.d=Math.min(D.pg.d,tp);
     const st=(D.pg.d-1)*D.ps,pg=so.slice(st,st+D.ps);
     const bd=document.getElementById('dBod');bd.innerHTML='';
-    pg.forEach((r,i)=>{
-        const ri=st+i;
-        const tr=document.createElement('tr');
-        tr.innerHTML=`<td style="color:var(--tx3)">${r['HEAD']??''}</td><td style="max-width:190px" class="truncate" title="${esc(r['CREDOR/FORNECEDOR'])}">${r['CREDOR/FORNECEDOR']||''}</td><td>${fd(r._vn)}</td><td style="max-width:170px" class="truncate" title="${esc(r['DESCRIÇÃO'])}">${r['DESCRIÇÃO']||''}</td><td class="vn">${fc(r._v)}</td><td>${fd(r._q)}</td><td>${bb(r['BANCO'])}</td><td style="color:var(--tx2);font-size:11px;max-width:150px" class="truncate" title="${esc(r['NATUREZA'])}">${r['NATUREZA']||''}</td><td style="color:var(--tx2);font-size:11px">${r['EMPRESA']||''}</td><td><button onclick="showDet('d',${ri})" style="color:var(--inf);background:var(--infg);border:0;cursor:pointer;padding:3px 6px;border-radius:4px;font-size:10px" aria-label="Detalhes"><i class="fa-solid fa-eye"></i></button></td>`;
+    pg.forEach(r=>{
+        const on=!D.exc.d.has(r._id);
+        const tr=document.createElement('tr');if(!on)tr.className='off';
+        tr.innerHTML=`<td class="ck"><input type="checkbox" class="rchk" ${on?'checked':''} onchange="togSel('d',${r._id},this.checked)" aria-label="Marcar registro"></td><td style="color:var(--tx3)">${r['HEAD']??''}</td><td style="max-width:190px" class="truncate" title="${esc(r['CREDOR/FORNECEDOR'])}">${r['CREDOR/FORNECEDOR']||''}</td><td>${fd(r._vn)}</td><td style="max-width:170px" class="truncate" title="${esc(r['DESCRIÇÃO'])}">${r['DESCRIÇÃO']||''}</td><td class="vn">${fc(r._v)}</td><td>${fd(r._q)}</td><td>${bb(r['BANCO'])}</td><td style="color:var(--tx2);font-size:11px;max-width:150px" class="truncate" title="${esc(r['NATUREZA'])}">${r['NATUREZA']||''}</td><td style="color:var(--tx2);font-size:11px">${r['EMPRESA']||''}</td><td><button onclick="showDet('d',${r._id})" style="color:var(--inf);background:var(--infg);border:0;cursor:pointer;padding:3px 6px;border-radius:4px;font-size:10px" aria-label="Detalhes"><i class="fa-solid fa-eye"></i></button></td>`;
         bd.appendChild(tr);
     });
     document.getElementById('d-pi').textContent=so.length?'Mostrando '+(st+1)+'-'+Math.min(st+D.ps,so.length)+' de '+so.length:'Nenhum registro';
     renPg('d-pg',D.pg.d,tp,p=>{D.pg.d=p;renD()});
     document.querySelectorAll('#dTbl thead th[data-c]').forEach(th=>th.classList.toggle('sr',th.dataset.c===D.s.d.c));
+    updSelUI('d');
 }
 
 function renR(){
     const cols=D.rC.length?D.rC:DC;
-    const so=[...D.fil.r].sort(cmpS('r'));
+    const so=[...D.vis.r].sort(cmpS('r'));
     const tp=Math.max(1,Math.ceil(so.length/D.ps));D.pg.r=Math.min(D.pg.r,tp);
     const st=(D.pg.r-1)*D.ps,pg=so.slice(st,st+D.ps);
     const bd=document.getElementById('rBod');bd.innerHTML='';
     pg.forEach(r=>{
-        const tr=document.createElement('tr');cols.forEach(c=>{
+        const on=!D.exc.r.has(r._id);
+        const tr=document.createElement('tr');if(!on)tr.className='off';
+        const ck=document.createElement('td');ck.className='ck';ck.innerHTML=`<input type="checkbox" class="rchk" ${on?'checked':''} onchange="togSel('r',${r._id},this.checked)" aria-label="Marcar registro">`;tr.appendChild(ck);
+        cols.forEach(c=>{
             const td=document.createElement('td');const v=r[c];
             if(c==='VALOR'){td.className='vp';td.textContent=fc(r._v)}
             else if(c==='BANCO')td.innerHTML=bb(v);
@@ -1004,6 +1047,7 @@ function renR(){
     document.getElementById('r-pi').textContent=so.length?'Mostrando '+(st+1)+'-'+Math.min(st+D.ps,so.length)+' de '+so.length:'Nenhum registro';
     renPg('r-pg',D.pg.r,tp,p=>{D.pg.r=p;renR()});
     document.querySelectorAll('#rTbl thead th[data-c]').forEach(th=>th.classList.toggle('sr',th.dataset.c===D.s.r.c));
+    updSelUI('r');
 }
 
 function renF(){
@@ -1024,7 +1068,8 @@ function renF(){
 }
 
 function buildRH(){
-    const row=document.getElementById('rHd');row.innerHTML='';
+    const row=document.getElementById('rHd');
+    row.innerHTML='<th class="ck" style="cursor:default" title="Marcar/desmarcar todos os registros filtrados"><input type="checkbox" class="rchk" id="r-chkAll" onclick="event.stopPropagation()" onchange="selAll(\'r\',this.checked)" aria-label="Marcar todos"></th>';
     const cols=D.rC.length?D.rC:DC;
     cols.forEach(c=>{const th=document.createElement('th');th.setAttribute('data-c',c);th.onclick=()=>srt('r',c);th.innerHTML=(LM[c]||c)+' <span class="si"><i class="fa-solid fa-sort"></i></span>';row.appendChild(th)});
 }
@@ -1166,6 +1211,8 @@ function describeFilters(tab){
     if(di)parts.push('Início: '+di);
     if(df)parts.push('Fim: '+df);
     if(q)parts.push('Busca: "'+q+'"');
+    if(p==='d'||p==='r'){const nx=D.vis[p].length-D.fil[p].length;if(nx>0)parts.push(nx+' registro(s) desmarcado(s)')}
+    else if(D.exc.d.size||D.exc.r.size)parts.push('Desmarcados: '+D.exc.d.size+' desp. / '+D.exc.r.size+' rec.');
     return parts.length?parts.join(' · '):'Nenhum filtro aplicado';
 }
 
@@ -1336,7 +1383,7 @@ function printT(tab){
    MODAL DETALHES
 ============================================================ */
 function showDet(tab,idx){
-    const r=tab==='d'?D.fil.d[idx]:D.fil.r[idx];if(!r)return;
+    const r=(tab==='d'?D.raw.d:D.raw.r).find(x=>x._id===idx);if(!r)return;
     const c=document.getElementById('detBody');
     c.innerHTML=Object.keys(r).filter(k=>!k.startsWith('_')).map(k=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--brd)"><span style="color:var(--tx3);font-size:11px;font-weight:600">'+(LM[k]||k)+'</span><span style="color:var(--tx);font-size:11px;text-align:right;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(k==='VALOR'?fc(r._v):/DATA|QUITA|VENCTO|PAGTO|RECEBIMENTO|LIQUIDA|VENC/i.test(k)?fd(pd(r[k])):r[k]||'—')+'</span></div>').join('');
     document.getElementById('detModal').classList.add('sh');
