@@ -1172,10 +1172,7 @@ function prevPDF(tab){
     const total=doc.internal.getNumberOfPages();
     for(let p=2;p<=total;p++){doc.setPage(p);drawFooter(doc,p,total,tabName,nowStr,PW,PH)}
     doc.setPage(1);
-    doc.setFillColor(8,14,24);doc.rect(0,PH-22,PW,22,'F');
-    doc.setDrawColor(36,58,94);doc.setLineWidth(0.3);
-    doc.line(20,PH-25,PW-20,PH-25);
-    doc.setFontSize(8);doc.setTextColor(120,150,180);doc.setFont('helvetica','normal');
+    doc.setFontSize(8);doc.setTextColor(120,135,155);doc.setFont('helvetica','normal');
     doc.text('Relatório Financeiro — '+tabName+'.',20,PH-18);
     doc.text('Página 1 de '+total,PW-20,PH-18,{align:'right'});
 
@@ -1216,49 +1213,59 @@ function describeFilters(tab){
     return parts.length?parts.join(' · '):'Nenhum filtro aplicado';
 }
 
+/* Paleta clara para impressão (economia de tinta) */
+function pTint(c,f){return c.map(v=>Math.round(v+(255-v)*f))}
+function pDark(c){return c.map(v=>Math.round(v*0.75))}
+function pHeadStyles(color,extra){const t=pTint(color,.85),tx=pDark(color);return Object.assign({fillColor:t,textColor:tx,fontStyle:'bold',lineColor:pTint(color,.6),lineWidth:0.2},extra||{})}
+function drawPgHeader(doc,color,title,sub,PW){
+    doc.setFillColor(...pTint(color,.93));doc.rect(0,0,PW,30,'F');
+    doc.setFillColor(color[0],color[1],color[2]);doc.rect(0,0,PW,1.2,'F');
+    doc.setDrawColor(...pTint(color,.6));doc.setLineWidth(0.3);doc.line(0,30,PW,30);
+    doc.setFontSize(14);doc.setTextColor(...pDark(color));doc.setFont('helvetica','bold');doc.text(title,20,18);
+    doc.setFontSize(8);doc.setTextColor(110,125,150);doc.setFont('helvetica','normal');doc.text(sub,20,24);
+}
+
 function drawCoverPage(doc,tab,tabName,tabColor,period,todayStr,nowStr,PW,PH){
-    doc.setFillColor(8,14,24);doc.rect(0,0,PW,PH,'F');
-    doc.setFillColor(11,18,32);doc.rect(0,0,PW,90,'F');
-    doc.setFillColor(tabColor[0],tabColor[1],tabColor[2]);doc.rect(0,0,PW,4,'F');
-    doc.setFillColor(tabColor[0],tabColor[1],tabColor[2]);doc.rect(0,PH-4,PW,4,'F');
-    doc.setFillColor(tabColor[0],tabColor[1],tabColor[2]);
-    for(let i=0;i<6;i++){doc.rect(PW-12,i*18+30,8,8,'F');doc.setFillColor(tabColor[0],tabColor[1],tabColor[2],0.3)}
-    doc.setFillColor(tabColor[0],tabColor[1],tabColor[2]);doc.roundedRect(20,30,55,8,1.5,1.5,'F');
-    doc.setFontSize(8);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text('RELATÓRIO FINANCEIRO',24,35.3);
-    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(34);doc.text(tabName.toUpperCase(),20,60);
-    doc.setFontSize(14);doc.setTextColor(180,200,220);doc.setFont('helvetica','normal');doc.text('GRUPO LABMEDIC - Análise de Despesas e Receitas',20,70);
-    doc.setFontSize(10);doc.setTextColor(120,150,180);doc.text('GRUPO LABMEDIC',20,77);
-    doc.setFillColor(16,28,48);doc.setDrawColor(36,58,94);doc.roundedRect(20,100,PW-40,55,3,3,'FD');
-    doc.setFontSize(9);doc.setTextColor(120,150,180);doc.setFont('helvetica','bold');
+    doc.setFillColor(...pTint(tabColor,.94));doc.rect(0,0,PW,90,'F');
+    doc.setFillColor(tabColor[0],tabColor[1],tabColor[2]);doc.rect(0,0,PW,1.5,'F');
+    doc.setFillColor(tabColor[0],tabColor[1],tabColor[2]);doc.rect(0,PH-1.5,PW,1.5,'F');
+    doc.setDrawColor(...pTint(tabColor,.6));doc.setLineWidth(0.3);doc.line(0,90,PW,90);
+    doc.setFillColor(...pTint(tabColor,.75));
+    for(let i=0;i<6;i++){doc.rect(PW-12,i*18+30,8,8,'F');doc.setFillColor(...pTint(tabColor,.88))}
+    doc.setFillColor(...pTint(tabColor,.82));doc.roundedRect(20,30,55,8,1.5,1.5,'F');
+    doc.setFontSize(8);doc.setTextColor(...pDark(tabColor));doc.setFont('helvetica','bold');doc.text('RELATÓRIO FINANCEIRO',24,35.3);
+    doc.setTextColor(...pDark(tabColor));doc.setFont('helvetica','bold');doc.setFontSize(34);doc.text(tabName.toUpperCase(),20,60);
+    doc.setFontSize(14);doc.setTextColor(60,75,95);doc.setFont('helvetica','normal');doc.text('GRUPO LABMEDIC - Análise de Despesas e Receitas',20,70);
+    doc.setFontSize(10);doc.setTextColor(110,125,150);doc.text('GRUPO LABMEDIC',20,77);
+    doc.setFillColor(250,251,253);doc.setDrawColor(220,225,235);doc.roundedRect(20,100,PW-40,55,3,3,'FD');
+    doc.setFontSize(9);doc.setTextColor(110,125,150);doc.setFont('helvetica','bold');
     doc.text('PERÍODO ANALISADO',26,112);doc.text('DATA DE GERAÇÃO',26,128);doc.text('REGISTROS',PW/2+10,112);doc.text('FILTROS APLICADOS',PW/2+10,128);
-    doc.setFont('helvetica','normal');doc.setTextColor(237,242,248);doc.setFontSize(12);
+    doc.setFont('helvetica','normal');doc.setTextColor(25,35,50);doc.setFontSize(12);
     doc.text(period,26,118);doc.text(todayStr,26,134);
     const nReg=tab==='despesas'?D.fil.d.length:tab==='receitas'?D.fil.r.length:D.fil.f.length;
     doc.text(String(nReg)+(tab==='fluxo'?' períodos':' registros'),PW/2+10,118);
-    doc.setFontSize(8);doc.text(describeFilters(tab),PW/2+10,134);
+    doc.setFontSize(8);doc.text(describeFilters(tab),PW/2+10,134,{maxWidth:PW/2-36});
     drawCoverKPI(doc,tab,tabColor,20,170,PW-40,80);
-    doc.setDrawColor(36,58,94);doc.setLineWidth(0.3);doc.line(20,PH-25,PW-20,PH-25);
+    doc.setDrawColor(220,225,235);doc.setLineWidth(0.3);doc.line(20,PH-25,PW-20,PH-25);
 }
 
 function drawCoverKPI(doc,tab,color,x,y,w,h){
-    doc.setFillColor(16,28,48);doc.setDrawColor(color[0],color[1],color[2]);doc.setLineWidth(0.8);doc.roundedRect(x,y,w,h,3,3,'FD');
+    doc.setFillColor(255,255,255);doc.setDrawColor(...pTint(color,.5));doc.setLineWidth(0.5);doc.roundedRect(x,y,w,h,3,3,'FD');
     doc.setFillColor(color[0],color[1],color[2]);doc.roundedRect(x,y,3,h,1.5,1.5,'F');
     let label,value,sub;
     if(tab==='despesas'){const t=D.fil.d.reduce((s,r)=>s+r._v,0);label='TOTAL DE DESPESAS';value=fc(t);sub=D.fil.d.length+' registros · média '+fc(D.fil.d.length?t/D.fil.d.length:0)}
     else if(tab==='receitas'){const t=D.fil.r.reduce((s,r)=>s+r._v,0);label='TOTAL DE RECEITAS';value=fc(t);sub=D.fil.r.length+' registros · média '+fc(D.fil.r.length?t/D.fil.r.length:0)}
     else{const te=D.fil.f.reduce((s,r)=>s+r.entradas,0),ts=D.fil.f.reduce((s,r)=>s+r.saidas,0);label='SALDO DO PERÍODO';value=fc(te-ts);sub='Entradas '+fc(te)+' · Saídas '+fc(ts)}
-    doc.setFontSize(10);doc.setTextColor(120,150,180);doc.setFont('helvetica','bold');doc.text(label,x+12,y+18);
-    doc.setFontSize(28);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text(value,x+12,y+45);
-    doc.setFontSize(10);doc.setTextColor(180,200,220);doc.setFont('helvetica','normal');doc.text(sub,x+12,y+60);
-    const ix=x+w-32,iy=y+22;doc.setFillColor(color[0],color[1],color[2]);doc.circle(ix+8,iy+8,12,'F');
-    doc.setFillColor(255,255,255);doc.setFontSize(16);doc.setFont('helvetica','bold');
-    if(tab==='despesas')doc.text('↓',ix+5.5,iy+12);else if(tab==='receitas')doc.text('↑',ix+5.5,iy+12);else doc.text('=',ix+4,iy+12);
+    doc.setFontSize(10);doc.setTextColor(110,125,150);doc.setFont('helvetica','bold');doc.text(label,x+12,y+18);
+    doc.setFontSize(28);doc.setTextColor(...pDark(color));doc.setFont('helvetica','bold');doc.text(value,x+12,y+45);
+    doc.setFontSize(10);doc.setTextColor(80,95,120);doc.setFont('helvetica','normal');doc.text(sub,x+12,y+60);
+    const ix=x+w-32,iy=y+22;doc.setFillColor(...pTint(color,.85));doc.circle(ix+8,iy+8,12,'F');
+    doc.setTextColor(...pDark(color));doc.setFontSize(20);doc.setFont('helvetica','bold');
+    doc.text(tab==='despesas'?'-':tab==='receitas'?'+':'=',ix+8,iy+8,{align:'center',baseline:'middle'});
 }
 
 function drawSummaryPage(doc,tab,tabName,color,nowStr,PW,PH){
-    doc.setFillColor(8,14,24);doc.rect(0,0,PW,30,'F');doc.setFillColor(color[0],color[1],color[2]);doc.rect(0,0,PW,3,'F');
-    doc.setFontSize(14);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text('Sumário Executivo — '+tabName,20,18);
-    doc.setFontSize(8);doc.setTextColor(120,150,180);doc.setFont('helvetica','normal');doc.text('Visão consolidada dos indicadores-chave',20,24);
+    drawPgHeader(doc,color,'Sumário Executivo — '+tabName,'Visão consolidada dos indicadores-chave',PW);
     const kpis=getKPIsForTab(tab);const cardW=(PW-50)/2,cardH=42,gap=10;
     kpis.forEach((k,i)=>{const col=i%2,row=Math.floor(i/2);const x=20+col*(cardW+gap),y=40+row*(cardH+gap);drawKPICard(doc,x,y,cardW,cardH,k,color)});
     const topY=40+Math.ceil(kpis.length/2)*(cardH+gap)+8;
@@ -1266,7 +1273,7 @@ function drawSummaryPage(doc,tab,tabName,color,nowStr,PW,PH){
     doc.setDrawColor(color[0],color[1],color[2]);doc.setLineWidth(0.6);doc.line(20,topY+4,PW-20,topY+4);
     const topItems=getTopItems(tab,5);
     if(topItems.body&&topItems.body.length){
-        doc.autoTable({startY:topY+8,head:topItems.head,body:topItems.body,theme:'striped',styles:{fontSize:8.5,cellPadding:2.2,textColor:[40,50,70],lineColor:[220,225,235]},headStyles:{fillColor:color,textColor:[255,255,255],fontSize:9,fontStyle:'bold'},alternateRowStyles:{fillColor:[248,250,252]},margin:{left:20,right:20},columnStyles:topItems.colStyles});
+        doc.autoTable({startY:topY+8,head:topItems.head,body:topItems.body,theme:'striped',styles:{fontSize:8.5,cellPadding:2.2,textColor:[40,50,70],lineColor:[220,225,235]},headStyles:pHeadStyles(color,{fontSize:9}),alternateRowStyles:{fillColor:[248,250,252]},margin:{left:20,right:20},columnStyles:topItems.colStyles});
     }else{doc.setFontSize(9);doc.setTextColor(120,135,155);doc.setFont('helvetica','italic');doc.text('Nenhum dado disponível para os filtros atuais.',20,topY+14)}
     const finalY=doc.lastAutoTable?doc.lastAutoTable.finalY+10:topY+30;
     if(finalY<PH-50){
@@ -1308,8 +1315,8 @@ function drawKPICard(doc,x,y,w,h,k,color){
 }
 
 function getTopItems(tab,n){
-    if(tab==='despesas'){const arr=[...D.fil.d].sort((a,b)=>b._v-a._v).slice(0,n);return{head:[['#','Credor/Fornecedor','Natureza','Empresa','Quitacao','Valor']],body:arr.map((r,i)=>[i+1,String(r['CREDOR/FORNECEDOR']||'').slice(0,28),String(r['NATUREZA']||'').slice(0,22),String(r['EMPRESA']||'').slice(0,12),fd(r._q),fc(r._v)]),colStyles:{0:{cellWidth:8},5:{halign:'right',textColor:[153,27,27],fontStyle:'bold'}}}}
-    if(tab==='receitas'){const arr=[...D.fil.r].sort((a,b)=>b._v-a._v).slice(0,n);return{head:[['#','Cliente','Empresa','Liquidacao','Valor']],body:arr.map((r,i)=>[i+1,String(r['CLIENTE']||r['CREDOR/FORNECEDOR']||'').slice(0,40),String(r['EMPRESA']||'').slice(0,12),fd(r._q),fc(r._v)]),colStyles:{0:{cellWidth:8},4:{halign:'right',textColor:[6,95,70],fontStyle:'bold'}}}}
+    if(tab==='despesas'){const arr=[...D.fil.d].sort((a,b)=>b._v-a._v).slice(0,n);return{head:[['#','Credor/Fornecedor','Natureza','Empresa','Quitacao','Valor']],body:arr.map((r,i)=>[i+1,String(r['CREDOR/FORNECEDOR']||'').slice(0,28),String(r['NATUREZA']||'').slice(0,22),String(r['EMPRESA']||'').slice(0,12),fd(r._q),fc(r._v)]),colStyles:{0:{cellWidth:10,halign:'center'},4:{cellWidth:20},5:{cellWidth:30,halign:'right',textColor:[153,27,27],fontStyle:'bold'}}}}
+    if(tab==='receitas'){const arr=[...D.fil.r].sort((a,b)=>b._v-a._v).slice(0,n);return{head:[['#','Cliente','Empresa','Liquidacao','Valor']],body:arr.map((r,i)=>[i+1,String(r['CLIENTE']||r['CREDOR/FORNECEDOR']||'').slice(0,40),String(r['EMPRESA']||'').slice(0,12),fd(r._q),fc(r._v)]),colStyles:{0:{cellWidth:10,halign:'center'},3:{cellWidth:22},4:{cellWidth:30,halign:'right',textColor:[6,95,70],fontStyle:'bold'}}}}
     const arr=[...D.fil.f].sort((a,b)=>b.saldo-a.saldo).slice(0,n);
     return{head:[['Periodo','Entradas','Saidas','Saldo do Periodo','Saldo Acumulado']],body:arr.map(r=>[r.label,fc(r.entradas),fc(r.saidas),fc(r.saldo),fc(r.acumulado)]),colStyles:{1:{halign:'right',textColor:[6,95,70]},2:{halign:'right',textColor:[153,27,27]},3:{halign:'right',fontStyle:'bold'},4:{halign:'right'}}};
 }
@@ -1321,9 +1328,7 @@ function getAnalyticNotes(tab){
 }
 
 function drawChartsPage(doc,tab,tabName,color,PW,PH){
-    doc.setFillColor(8,14,24);doc.rect(0,0,PW,30,'F');doc.setFillColor(color[0],color[1],color[2]);doc.rect(0,0,PW,3,'F');
-    doc.setFontSize(14);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text('Visualizações Gráficas — '+tabName,20,18);
-    doc.setFontSize(8);doc.setTextColor(120,150,180);doc.setFont('helvetica','normal');doc.text('Representação visual dos dados filtrados',20,24);
+    drawPgHeader(doc,color,'Visualizações Gráficas — '+tabName,'Representação visual dos dados filtrados',PW);
     const imgs=captureChartImages(tab);
     if(!imgs.length){doc.setFontSize(10);doc.setTextColor(120,135,155);doc.setFont('helvetica','italic');doc.text('Nenhum gráfico disponível para a seleção atual.',20,50);return}
     const layouts={despesas:[{x:15,y:38,w:90,h:60,t:'Top 8 Naturezas'},{x:110,y:38,w:90,h:60,t:'Distribuicao por Mes'},{x:15,y:108,w:90,h:60,t:'Por Empresa'},{x:110,y:108,w:90,h:60,t:'Distribuicao Percentual'}],receitas:[{x:15,y:38,w:90,h:60,t:'Receitas por Mes'},{x:110,y:38,w:90,h:60,t:'Por Empresa'},{x:15,y:108,w:90,h:60,t:'Top 10 Clientes'},{x:110,y:108,w:90,h:60,t:'Evolucao Acumulada'}],fluxo:[{x:15,y:38,w:180,h:110,t:'Evolucao do Fluxo de Caixa'}]};
@@ -1338,16 +1343,13 @@ function captureChartImages(tab){
 }
 
 function drawTablePage(doc,tab,tabName,color,PW,PH){
-    doc.setFillColor(8,14,24);doc.rect(0,0,PW,30,'F');doc.setFillColor(color[0],color[1],color[2]);doc.rect(0,0,PW,3,'F');
-    doc.setFontSize(14);doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text('Detalhamento de Registros — '+tabName,20,18);
-    doc.setFontSize(8);doc.setTextColor(120,150,180);doc.setFont('helvetica','normal');
     const nReg=tab==='despesas'?D.fil.d.length:tab==='receitas'?D.fil.r.length:D.fil.f.length;
-    doc.text(nReg+' registros exibidos (paginados automaticamente)',20,24);
+    drawPgHeader(doc,color,'Detalhamento de Registros — '+tabName,nReg+' registros exibidos (paginados automaticamente)',PW);
     let head,body,colStyles,foot;
-    if(tab==='despesas'){head=[['#','Credor/Fornecedor','Vencto','Descricao','Valor','Quitacao','Banco','Natureza','Empresa']];body=D.fil.d.map(r=>[r['HEAD']||'',String(r['CREDOR/FORNECEDOR']||'').slice(0,28),fd(r._vn),String(r['DESCRIÇÃO']||'').slice(0,32),fc(r._v),fd(r._q),String(r['BANCO']||'').slice(0,10),String(r['NATUREZA']||'').slice(0,20),String(r['EMPRESA']||'').slice(0,10)]);colStyles={0:{cellWidth:8},4:{halign:'right',textColor:[153,27,27],fontStyle:'bold'}}}
-    else if(tab==='receitas'){const cols=D.rC.length?D.rC:DC;head=[cols.map(c=>LM[c]||c)];body=D.fil.r.map(r=>cols.map(c=>{let v=r[c];if(c==='VALOR')return fc(r._v);if(/DATA|QUITA|PAGTO|RECEBIMENTO|LIQUIDA|VENC/i.test(c))return fd(pd(v));return String(v||'').slice(0,32)}));colStyles={};cols.forEach((c,i)=>{if(c==='VALOR')colStyles[i]={halign:'right',textColor:[6,95,70],fontStyle:'bold'}})}
+    if(tab==='despesas'){head=[['#','Credor/Fornecedor','Vencto','Descricao','Valor','Quitacao','Banco','Natureza','Empresa']];body=D.fil.d.map(r=>[r['HEAD']||'',String(r['CREDOR/FORNECEDOR']||'').slice(0,28),fd(r._vn),String(r['DESCRIÇÃO']||'').slice(0,32),fc(r._v),fd(r._q),String(r['BANCO']||'').slice(0,10),String(r['NATUREZA']||'').slice(0,20),String(r['EMPRESA']||'').slice(0,10)]);colStyles={0:{cellWidth:11,halign:'center'},1:{cellWidth:'auto'},2:{cellWidth:16},3:{cellWidth:'auto'},4:{cellWidth:26,halign:'right',textColor:[153,27,27],fontStyle:'bold'},5:{cellWidth:16},6:{cellWidth:18},7:{cellWidth:24},8:{cellWidth:17}}}
+    else if(tab==='receitas'){const cols=D.rC.length?D.rC:DC;head=[cols.map(c=>LM[c]||c)];body=D.fil.r.map(r=>cols.map(c=>{let v=r[c];if(c==='VALOR')return fc(r._v);if(/DATA|QUITA|PAGTO|RECEBIMENTO|LIQUIDA|VENC/i.test(c))return fd(pd(v));return String(v||'').slice(0,32)}));colStyles={};cols.forEach((c,i)=>{if(c==='VALOR')colStyles[i]={cellWidth:27,halign:'right',textColor:[6,95,70],fontStyle:'bold'};else if(c==='HEAD')colStyles[i]={cellWidth:12,halign:'center'};else if(/DATA|QUITA|PAGTO|RECEBIMENTO|LIQUIDA|VENC/i.test(c))colStyles[i]={cellWidth:17}})}
     else{head=[['Periodo','Entradas','Saidas','Saldo Periodo','Saldo Acumulado']];body=D.fil.f.map(r=>[r.label,fc(r.entradas),fc(r.saidas),fc(r.saldo),fc(r.acumulado)]);const te=D.fil.f.reduce((s,r)=>s+r.entradas,0),ts=D.fil.f.reduce((s,r)=>s+r.saidas,0),tSd=te-ts,tAc=D.fil.f.length?D.fil.f[D.fil.f.length-1].acumulado:0;foot=[['TOTAL',fc(te),fc(ts),fc(tSd),fc(tAc)]];colStyles={1:{halign:'right',textColor:[6,95,70]},2:{halign:'right',textColor:[153,27,27]},3:{halign:'right',fontStyle:'bold'},4:{halign:'right'}}}
-    doc.autoTable({startY:36,head,body,foot,theme:'grid',styles:{fontSize:7.5,cellPadding:1.8,textColor:[40,50,70],lineColor:[220,225,235],overflow:'linebreak',valign:'middle'},headStyles:{fillColor:color,textColor:[255,255,255],fontSize:8,fontStyle:'bold',halign:'left'},footStyles:{fillColor:[30,42,66],textColor:[255,255,255],fontStyle:'bold',fontSize:8.5},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:colStyles,margin:{left:15,right:15},didDrawPage:()=>{doc.setDrawColor(color[0],color[1],color[2]);doc.setLineWidth(0.4);doc.line(0,30,PW,30)}});
+    doc.autoTable({startY:36,head,body,foot,theme:'grid',styles:{fontSize:7,cellPadding:1.5,textColor:[40,50,70],lineColor:[220,225,235],overflow:'linebreak',valign:'middle'},headStyles:pHeadStyles(color,{fontSize:8,halign:'left'}),footStyles:{fillColor:[238,241,246],textColor:[25,35,50],fontStyle:'bold',fontSize:8.5,lineColor:[210,216,226],lineWidth:0.2},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:colStyles,margin:{left:15,right:15},didDrawPage:()=>{}});
 }
 
 function drawFooter(doc,page,total,tabName,nowStr,PW,PH){
